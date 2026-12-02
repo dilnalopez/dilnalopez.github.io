@@ -66,4 +66,5 @@ When the automatic screenshot doesn't show a project well (a login screen, an
 empty state), drop an image in `overrides/` named after the repo in lower
 case: `overrides/<repo>.png` (or `.jpg`, `.jpeg`, `.webp`). Any shape works:
 it is fitted whole in the card over a blurred copy of itself, so phone
-screenshots aren't cropped. Today: `totfet-web` and `advent-of-code-2026`.
+screenshots aren't cropped. Today: `totfet-web`, `advent-of-code-2026` and
+`gantt-editor`.
