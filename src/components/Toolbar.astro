@@ -1,0 +1,201 @@
+---
+/**
+ * Search, sort and language filter. Works on the cards already in the page
+ * (their data-* attributes), so the list itself stays static HTML.
+ */
+import { languageColor } from "../lib/projects";
+
+interface Props {
+  total: number;
+  languages: { language: string; count: number }[];
+}
+
+const { total, languages } = Astro.props;
+---
+
+<div class="toolbar">
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <path d="m10.5 10.5 3.25 3.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+    <input type="search" placeholder="Search projects…" aria-label="Search projects" autocomplete="off" data-search />
+  </label>
+  <select aria-label="Sort projects" data-sort>
+    <option value="updated">Recently updated</option>
+    <option value="title">A–Z</option>
+    <option value="oldest">Oldest first</option>
+  </select>
+  <div class="chips" role="group" aria-label="Filter by language" data-chips>
+    <button type="button" data-lang="" aria-pressed="true">All <span>{total}</span></button>
+    {
+      languages.map(({ language, count }) => (
+        <button type="button" data-lang={language} aria-pressed="false">
+          <i class="dot" style={`--dot:${languageColor(language)}`} />
+          {language} <span>{count}</span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const grid = document.querySelector<HTMLElement>("[data-grid]")!;
+  const cards = [...grid.children] as HTMLElement[];
+  const search = document.querySelector<HTMLInputElement>("[data-search]")!;
+  const sort = document.querySelector<HTMLSelectElement>("[data-sort]")!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-chips] button")];
+  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+  let language = "";
+
+  type Card = HTMLElement & { dataset: { title: string; updated: string; lang: string; search: string } };
+  const compare: Record<string, (a: Card, b: Card) => number> = {
+    updated: (a, b) => b.dataset.updated.localeCompare(a.dataset.updated),
+    oldest: (a, b) => a.dataset.updated.localeCompare(b.dataset.updated),
+    title: (a, b) => a.dataset.title.localeCompare(b.dataset.title),
+  };
+
+  function apply() {
+    const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const card of cards as Card[]) {
+      const visible =
+        (!language || card.dataset.lang === language) && words.every((w) => card.dataset.search.includes(w));
+      card.hidden = !visible;
+      if (visible) shown++;
+    }
+    grid.append(...(cards as Card[]).toSorted(compare[sort.value]));
+    empty.hidden = shown > 0;
+  }
+
+  search.addEventListener("input", apply);
+  sort.addEventListener("change", apply);
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      language = chip.dataset.lang ?? "";
+      for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+      apply();
+    });
+  }
+  // "/" focuses the search, like GitHub.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || (event.target as HTMLElement).closest("input, select, textarea")) return;
+    event.preventDefault();
+    search.focus();
+  });
+</script>
+
+<style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 24px;
+    padding: 12px;
+    background: var(--surface-card);
+    border: var(--outline);
+    border-radius: var(--radius-md);
+  }
+
+  .search {
+    flex: 1 1 240px;
+    position: relative;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--faint);
+    pointer-events: none;
+  }
+
+  input[type="search"],
+  select {
+    width: 100%;
+    min-height: 40px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface-flat);
+    border: var(--outline);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--duration);
+  }
+
+  input[type="search"] {
+    padding: 0 12px 0 36px;
+  }
+
+  input[type="search"]::placeholder {
+    color: var(--faint);
+  }
+
+  input[type="search"]:hover,
+  select:hover {
+    border-color: #ffffff26;
+  }
+
+  select {
+    width: auto;
+    padding: 0 32px 0 12px;
+    appearance: none;
+    cursor: pointer;
+    background: var(--surface-flat)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23b4b1c6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 10px center / 12px;
+  }
+
+  select option {
+    background: #1d1d2b;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: var(--outline);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      color var(--duration),
+      border-color var(--duration),
+      background var(--duration);
+  }
+
+  .chips button span {
+    color: var(--faint);
+  }
+
+  .chips button:hover {
+    color: var(--text);
+    border-color: #ffffff2e;
+  }
+
+  .chips button[aria-pressed="true"] {
+    color: var(--text);
+    background: #a078ff26;
+    border-color: #a078ff80;
+  }
+
+  @media (max-width: 640px) {
+    select {
+      width: 100%;
+    }
+  }
+</style>

@@ -15,16 +15,31 @@ It does two things:
 
 ## How the index is built
 
-`scripts/build.mjs` lists the account's repos with Pages (skipping this one
-and the main site, [www.aleixferre.com](https://github.com/AleixFerre/www.aleixferre.com)),
+An [Astro](https://astro.build) site fed by a crawler:
+
+```
+scripts/crawl.mjs        lists the repos, visits each site, screenshots it
+  → src/data/projects.json   (git-ignored, rewritten on every build)
+  → public/thumbs/*.jpg      (git-ignored)
+src/pages/index.astro    the page: Layout + Toolbar + one ProjectCard per project
+src/pages/projects.json.ts   the same data at /projects.json
+src/lib/projects.ts      Project type, loading and display helpers
+src/components/          ProjectCard.astro, Toolbar.astro (search, filter, sort)
+src/layouts/Layout.astro head, self-hosted fonts, tokens shared with the main site
+overrides/               hand-picked thumbnails (see below)
+```
+
+The crawler lists the account's repos with Pages (skipping this one and the
+main site, [www.aleixferre.com](https://github.com/AleixFerre/www.aleixferre.com)),
 opens each site in headless Chromium through `aleixferre.github.io/<repo>/`
 (GitHub's redirect tells where it really lives), leaves out the ones that
-don't load, screenshots the rest and renders `src/index.html` into `dist/`.
+don't load and screenshots the rest.
 
-`.github/workflows/deploy.yml` runs it on every push, every day at 05:23 UTC
-and by hand (Actions → Build projects index → Run workflow), and publishes
-`dist/` on Pages. So a new project appears on its own the day after its Pages
-site goes live, or right away with a manual run.
+`.github/workflows/deploy.yml` runs `npm run build` (crawl, then `astro build`)
+on every push to `main`, every day at 05:23 UTC and by hand (Actions → Build
+projects index → Run workflow), and publishes `dist/` on Pages. Pull requests
+build too, to check the change, but never deploy. A new project appears on its
+own the day after its Pages site goes live, or right away with a manual run.
 
 > GitHub pauses scheduled workflows in repos with no activity for 60 days. If
 > the index stops refreshing, re-enable the workflow from the Actions tab.
@@ -34,10 +49,12 @@ site goes live, or right away with a manual run.
 ```bash
 npm ci
 npx playwright install chromium   # or set CHROME_PATH to a local Chrome
-npm run build                     # GITHUB_TOKEN optional: raises the API rate limit
+npm run crawl                     # GITHUB_TOKEN optional: raises the API rate limit
+npm run dev                       # http://localhost:4321
 ```
 
-Then open `dist/index.html`.
+`npm run build` does both steps for production; `npm run build:site` rebuilds
+the site from the data already crawled; `npm run check` type-checks.
 
 To change how a project looks on its card, edit that repo on GitHub: the
 **description** is used first (then the page's own meta description), and the

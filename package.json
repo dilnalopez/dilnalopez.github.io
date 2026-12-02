@@ -3,9 +3,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "crawl": "node scripts/crawl.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/crawl.mjs && astro build",
+    "build:site": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/fira-code": "^5.3.0",
+    "@fontsource/pt-sans": "^5.3.0",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "@astrojs/check": "^0.9.12",
+    "playwright": "1.65.2",
+    "typescript": "^6.0.3"
   }
 }

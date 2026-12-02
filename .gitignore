@@ -1,2 +1,7 @@
 node_modules/
 dist/
+.astro/
+
+# Written by `npm run crawl` on every build.
+src/data/projects.json
+public/thumbs/
