@@ -1,0 +1,116 @@
+---
+/**
+ * Page shell: head, self-hosted fonts and the design tokens shared with
+ * www.aleixferre.com (dark starfield, violet accent, Fira Code + PT Sans).
+ */
+import "@fontsource-variable/fira-code";
+import "@fontsource/pt-sans/400.css";
+import "@fontsource/pt-sans/700.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14141f" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="https://www.aleixferre.com/assets/favicon.ico" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* Tokens taken from www.aleixferre.com, so both sites read as one. */
+  :root {
+    --bg: #14141f;
+    --text: #ffffff;
+    --muted: #b4b1c6;
+    --faint: #7f7b94;
+    --accent: #a078ff;
+    --surface-card: linear-gradient(145deg, #ffffff0d, #ffffff05);
+    --surface-flat: #ffffff0d;
+    --outline: 1px solid #ffffff0f;
+    --shadow-card: 0 20px 60px #00000040;
+    --font-sans: "PT Sans", system-ui, sans-serif;
+    --font-mono: "Fira Code Variable", ui-monospace, monospace;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+    --duration: 0.3s;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: var(--bg);
+    /* Starfield like the main site: three layers of tiny dots at different spacings. */
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #ffffff8c, transparent 60%),
+      radial-gradient(1px 1px at 70% 80%, #ffffff66, transparent 60%),
+      radial-gradient(1.5px 1.5px at 40% 60%, #ffffff40, transparent 60%),
+      radial-gradient(ellipse at 50% -20%, #a078ff1f, transparent 60%);
+    background-size:
+      180px 180px,
+      260px 260px,
+      340px 340px,
+      100% 100%;
+    background-attachment: fixed;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Language colour dot next to each card's language. */
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+</style>

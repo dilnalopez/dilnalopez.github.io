@@ -1,0 +1,220 @@
+---
+/**
+ * One project: thumbnail, title, description and meta. The whole card links to
+ * the site (stretched title link); the GitHub button on top opens the source.
+ * The data-* attributes feed the search and sort in Toolbar.astro.
+ */
+import { initials, languageColor, monthYear, PROJECTS_HOST, type Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const host = new URL(project.url).host;
+const search = [project.title, project.repo, project.description, project.language, ...project.topics]
+  .join(" ")
+  .toLowerCase();
+---
+
+<li
+  class="card"
+  data-created={project.created}
+  data-search={search}
+>
+  <div class="cover">
+    {
+      project.thumb ? (
+        <img src={`/${project.thumb}`} alt="" width="640" height="400" loading="lazy" decoding="async" />
+      ) : (
+        <span class="placeholder" aria-hidden="true">
+          {initials(project.title)}
+        </span>
+      )
+    }
+  </div>
+  <div class="body">
+    <h2><a class="title" href={project.url}>{project.title}</a></h2>
+    {project.description && <p class="desc">{project.description}</p>}
+    {host !== PROJECTS_HOST && <p class="domain">{host}</p>}
+    <div class="meta">
+      {
+        project.language && (
+          <span class="lang">
+            <i class="dot" style={`--dot:${languageColor(project.language)}`} />
+            {project.language}
+          </span>
+        )
+      }
+      <span>Created {monthYear(project.created)}</span>
+      {project.stars > 0 && <span>★ {project.stars}</span>}
+      {project.archived && <span class="badge">Archived</span>}
+    </div>
+  </div>
+  <a class="source" href={project.source} aria-label={`Source code of ${project.title} on GitHub`} title="Source on GitHub">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+      ></path>
+    </svg>
+  </a>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface-card);
+    border: var(--outline);
+    border-radius: var(--radius-md);
+    transition:
+      transform var(--duration),
+      border-color var(--duration),
+      box-shadow var(--duration);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-3px);
+    border-color: #a078ff59;
+    box-shadow: var(--shadow-card);
+  }
+
+  .cover {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #0d0d16;
+    border-bottom: var(--outline);
+  }
+
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.6s;
+  }
+
+  .card:hover .cover img {
+    transform: scale(1.04);
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-mono);
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--accent);
+    background: radial-gradient(circle at 30% 20%, #a078ff33, transparent 70%);
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+  }
+
+  h2 {
+    margin: 0;
+    padding-right: 28px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  /* The title link covers the whole card (one tab stop, whole card clickable). */
+  .title {
+    text-decoration: none;
+  }
+
+  .title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .title:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.title:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .domain {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: auto;
+    padding-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--faint);
+  }
+
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .badge {
+    padding: 1px 8px;
+    border: var(--outline);
+    border-radius: var(--radius-pill);
+  }
+
+  /* Above the stretched title link, so it stays clickable on its own. */
+  .source {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--muted);
+    background: #14141fcc;
+    border: var(--outline);
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(6px);
+    transition:
+      color var(--duration),
+      border-color var(--duration);
+  }
+
+  .source:hover {
+    color: var(--text);
+    border-color: #a078ff80;
+  }
+</style>
