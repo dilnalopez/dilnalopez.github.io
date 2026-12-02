@@ -83,6 +83,35 @@ function pickDescription(...candidates) {
 
 const monthYear = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
 
+// --- thumbnail overrides ----------------------------------------------------------
+
+/**
+ * A hand-picked image for a project's card: `overrides/<repo>.<png|jpg|jpeg|webp>`
+ * (repo name in lower case). Used when the automatic screenshot doesn't show the
+ * project well, e.g. a login screen.
+ */
+const OVERRIDE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+
+async function findOverride(repoName) {
+  for (const [ext, type] of Object.entries(OVERRIDE_TYPES)) {
+    const data = await readFile(`overrides/${repoName.toLowerCase()}.${ext}`).catch(() => undefined);
+    if (data) return `data:${type};base64,${data.toString("base64")}`;
+  }
+  return undefined;
+}
+
+/**
+ * The override framed for a 16:10 card whatever its shape: fitted whole in the
+ * middle with rounded corners and a shadow, over a blurred, darkened copy of
+ * itself, so a phone screenshot isn't cropped to its header.
+ */
+async function framedOverride(src) {
+  return `<!doctype html><html><body style="margin:0;width:100vw;height:100vh;overflow:hidden;background:#0d0d16">
+<div style="position:absolute;inset:-60px;background:url('${src}') center/cover;filter:blur(36px) brightness(0.45) saturate(1.2)"></div>
+<img src="${src}" style="position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:92%;max-height:88%;border-radius:18px;box-shadow:0 24px 70px #000c,0 0 0 1px #ffffff1a">
+</body></html>`;
+}
+
 // --- crawling -------------------------------------------------------------------
 
 async function visit(context, repo) {
@@ -105,6 +134,8 @@ async function visit(context, repo) {
       .catch(() => "");
     let thumb = `thumbs/${repo.name.toLowerCase()}.jpg`;
     try {
+      const override = await findOverride(repo.name);
+      if (override) await page.setContent(await framedOverride(override), { waitUntil: "load" });
       await page.screenshot({ path: `${OUT}/${thumb}`, type: "jpeg", quality: 72 });
     } catch (error) {
       console.log(`no screenshot for ${repo.name}: ${error.message}`);
