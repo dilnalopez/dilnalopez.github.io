@@ -35,7 +35,7 @@ opens each site in headless Chromium through `aleixferre.github.io/<repo>/`
 (GitHub's redirect tells where it really lives), leaves out the ones that
 don't load and screenshots the rest.
 
-`.github/workflows/deploy.yml` runs `npm run build` (crawl, then `astro build`)
+`.github/workflows/deploy.yml` runs `bun run build` (crawl, then `astro build`)
 on every push to `main`, every day at 05:23 UTC and by hand (Actions → Build
 projects index → Run workflow), and publishes `dist/` on Pages. Pull requests
 build too, to check the change, but never deploy. A new project appears on its
@@ -47,14 +47,14 @@ own the day after its Pages site goes live, or right away with a manual run.
 ## Run it locally
 
 ```bash
-npm ci
-npx playwright install chromium   # or set CHROME_PATH to a local Chrome
-npm run crawl                     # GITHUB_TOKEN optional: raises the API rate limit
-npm run dev                       # http://localhost:4321
+bun install
+bun run browsers                  # or set CHROME_PATH to a local Chrome
+bun run crawl                     # GITHUB_TOKEN optional: raises the API rate limit
+bun run dev                       # http://localhost:4321
 ```
 
-`npm run build` does both steps for production; `npm run build:site` rebuilds
-the site from the data already crawled; `npm run check` type-checks.
+`bun run build` does both steps for production; `bun run build:site` rebuilds
+the site from the data already crawled; `bun run check` type-checks.
 
 To change how a project looks on its card, edit that repo on GitHub: the
 **description** is used first (then the page's own meta description), and the

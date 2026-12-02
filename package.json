@@ -3,17 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "crawl": "node scripts/crawl.mjs",
-    "dev": "astro dev",
-    "build": "node scripts/crawl.mjs && astro build",
+    "crawl": "bun scripts/crawl.mjs",
+    "dev": "ASTRO_DEV_BACKGROUND=0 astro dev",
+    "build": "bun run crawl && astro build",
     "build:site": "astro build",
-    "preview": "astro preview",
+    "browsers": "bunx playwright install chromium-headless-shell",
+    "preview": "ASTRO_PREVIEW_BACKGROUND=0 astro preview",
     "check": "astro check"
   },
   "dependencies": {
     "@fontsource-variable/fira-code": "^5.3.0",
     "@fontsource/pt-sans": "^5.3.0",
-    "astro": "^7.4.14"
+    "astro": "7.4.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
