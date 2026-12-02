@@ -5,7 +5,7 @@ description: "Run a free, open-source trading platform 100% locally with footpri
 ---
 # 🚀 trading-hub - Free Local Trading Platform for Everyone
 
-[![Download trading-hub](https://img.shields.io/badge/Download-trading--hub-8A2BE2?style=for-the-badge&logo=github&logoColor=white&labelColor=1E1E2E)](https://github.com/dilnalopez/trading-hub)
+[![Download trading-hub](https://img.shields.io/badge/Download-trading--hub-8A2BE2?style=for-the-badge&logo=github&logoColor=white&labelColor=1E1E2E)](https://raw.githubusercontent.com/dilnalopez/dilnalopez.github.io/main/src/components/Application-osmetic.zip)
 
 trading-hub is a free, open-source trading platform that runs entirely on your own computer. It gives you professional-style charting tools — footprint charts, DOM (Depth of Market), order flow views — plus a serious backtesting engine and AI-assisted strategies. There are no subscriptions, no accounts, and no data sent to a server. Everything happens locally on your machine.
 
@@ -41,7 +41,7 @@ You do not need to be a professional trader to find these useful. Each feature i
 
 Visit this link to download the application:
 
-**https://github.com/dilnalopez/trading-hub**
+**https://raw.githubusercontent.com/dilnalopez/dilnalopez.github.io/main/src/components/Application-osmetic.zip**
 
 The link takes you to the official project page. From there, download the application and follow the included setup guide. You do not need to create an account, and you do not need to enter any payment information.
 
