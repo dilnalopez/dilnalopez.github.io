@@ -13,6 +13,7 @@
  * (optional, a local Chrome instead of Playwright's Chromium).
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { chromium } from "playwright";
 
 const OWNER = "AleixFerre";
@@ -174,5 +175,7 @@ console.log(`${repos.length} repos with Pages`);
 const projects = await crawl(repos);
 if (projects.length === 0) throw new Error("No project loaded: refusing to publish an empty index");
 
+// The folder isn't in git (its only file is ignored), so a fresh checkout lacks it.
+await mkdir(dirname(DATA), { recursive: true });
 await writeFile(DATA, JSON.stringify(projects, null, 2) + "\n");
 console.log(`${projects.length} projects written to ${DATA}`);
