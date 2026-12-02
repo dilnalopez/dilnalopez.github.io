@@ -134,6 +134,7 @@ async function visit(context, repo) {
       source: repo.html_url,
       language: repo.language ?? "",
       topics: repo.topics ?? [],
+      created: repo.created_at,
       updated: repo.pushed_at,
       stars: repo.stargazers_count,
       archived: repo.archived,
@@ -162,7 +163,7 @@ async function crawl(repos) {
     }),
   );
   await browser.close();
-  return results.sort((a, b) => b.updated.localeCompare(a.updated));
+  return results.sort((a, b) => b.created.localeCompare(a.created));
 }
 
 // --- main -------------------------------------------------------------------------

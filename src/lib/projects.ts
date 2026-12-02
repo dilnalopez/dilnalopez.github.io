@@ -13,6 +13,8 @@ export interface Project {
   source: string;
   language: string;
   topics: string[];
+  /** When the repo was created, ISO date: the order of the list. */
+  created: string;
   /** Last push, ISO date. */
   updated: string;
   stars: number;
@@ -25,7 +27,7 @@ export interface Project {
 export const PROJECTS_HOST = "projects.aleixferre.com";
 
 /**
- * `src/data/projects.json`, newest first. A glob rather than an import so a
+ * `src/data/projects.json`, most recently created first. A glob rather than an import so a
  * missing file (not crawled yet) gives an empty list instead of failing, and
  * `astro dev` still starts: run `npm run crawl` to fill it.
  */
@@ -33,7 +35,7 @@ const crawled = import.meta.glob<Project[]>("../data/projects.json", { eager: tr
 
 export async function loadProjects(): Promise<Project[]> {
   const projects = Object.values(crawled)[0] ?? [];
-  return [...projects].sort((a, b) => b.updated.localeCompare(a.updated));
+  return [...projects].sort((a, b) => b.created.localeCompare(a.created));
 }
 
 /** GitHub's language colours (linguist), for the dot next to each language. */
@@ -51,15 +53,6 @@ const LANGUAGE_COLORS: Record<string, string> = {
 };
 
 export const languageColor = (language: string) => LANGUAGE_COLORS[language] ?? "#8f8aa3";
-
-/** Languages present, most used first, with how many projects use each. */
-export function languages(projects: Project[]): { language: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const { language } of projects) if (language) counts.set(language, (counts.get(language) ?? 0) + 1);
-  return [...counts]
-    .map(([language, count]) => ({ language, count }))
-    .sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
-}
 
 /** "Dec 2026". */
 export const monthYear = (iso: string) =>

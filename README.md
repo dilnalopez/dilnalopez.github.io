@@ -10,8 +10,8 @@ It does two things:
   redirects there. Repos with their own custom domain (e.g. `newtab`,
   `totfet-web`) keep it.
 - **Hosts the projects index** at the root: one card per live project, with a
-  screenshot, its description, language and last update, plus search, a
-  language filter and sorting.
+  screenshot, its description, language and creation date, plus search and
+  sorting by creation date (newest or oldest first).
 
 ## How the index is built
 
@@ -24,7 +24,7 @@ scripts/crawl.mjs        lists the repos, visits each site, screenshots it
 src/pages/index.astro    the page: Layout + Toolbar + one ProjectCard per project
 src/pages/projects.json.ts   the same data at /projects.json
 src/lib/projects.ts      Project type, loading and display helpers
-src/components/          ProjectCard.astro, Toolbar.astro (search, filter, sort)
+src/components/          ProjectCard.astro, Toolbar.astro (search, sort)
 src/layouts/Layout.astro head, self-hosted fonts, tokens shared with the main site
 overrides/               hand-picked thumbnails (see below)
 ```

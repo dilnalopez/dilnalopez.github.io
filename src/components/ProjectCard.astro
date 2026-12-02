@@ -2,7 +2,7 @@
 /**
  * One project: thumbnail, title, description and meta. The whole card links to
  * the site (stretched title link); the GitHub button on top opens the source.
- * The data-* attributes feed the search, filter and sort in Toolbar.astro.
+ * The data-* attributes feed the search and sort in Toolbar.astro.
  */
 import { initials, languageColor, monthYear, PROJECTS_HOST, type Project } from "../lib/projects";
 
@@ -19,9 +19,7 @@ const search = [project.title, project.repo, project.description, project.langua
 
 <li
   class="card"
-  data-title={project.title.toLowerCase()}
-  data-updated={project.updated}
-  data-lang={project.language}
+  data-created={project.created}
   data-search={search}
 >
   <div class="cover">
@@ -48,7 +46,7 @@ const search = [project.title, project.repo, project.description, project.langua
           </span>
         )
       }
-      <span>Updated {monthYear(project.updated)}</span>
+      <span>Created {monthYear(project.created)}</span>
       {project.stars > 0 && <span>★ {project.stars}</span>}
       {project.archived && <span class="badge">Archived</span>}
     </div>

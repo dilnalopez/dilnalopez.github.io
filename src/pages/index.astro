@@ -2,7 +2,7 @@
 import ProjectCard from "../components/ProjectCard.astro";
 import Toolbar from "../components/Toolbar.astro";
 import Layout from "../layouts/Layout.astro";
-import { languages, loadProjects } from "../lib/projects";
+import { loadProjects } from "../lib/projects";
 
 const projects = await loadProjects();
 const built = new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
@@ -23,7 +23,7 @@ const built = new Date().toLocaleDateString("en-US", { day: "numeric", month: "l
         </p>
       ) : (
         <>
-          <Toolbar total={projects.length} languages={languages(projects)} />
+          <Toolbar />
           <ul class="grid" data-grid>
             {projects.map((project) => (
               <ProjectCard project={project} />
