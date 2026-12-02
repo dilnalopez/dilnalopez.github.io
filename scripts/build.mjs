@@ -150,6 +150,7 @@ async function visit(context, repo) {
       source: repo.html_url,
       language: repo.language ?? "",
       topics: repo.topics ?? [],
+      created: repo.created_at,
       updated: repo.pushed_at,
       stars: repo.stargazers_count,
       archived: repo.archived,
@@ -178,7 +179,7 @@ async function crawl(repos) {
     }),
   );
   await browser.close();
-  return results.sort((a, b) => b.updated.localeCompare(a.updated));
+  return results.sort((a, b) => b.created.localeCompare(a.created));
 }
 
 // --- rendering ------------------------------------------------------------------
@@ -203,14 +204,14 @@ function card(project) {
   const meta = [
     project.language &&
       `<span class="lang"><i style="--dot:${color}"></i>${escapeHtml(project.language)}</span>`,
-    `<span>Updated ${monthYear(project.updated)}</span>`,
+    `<span>Created ${monthYear(project.created)}</span>`,
     project.stars > 0 && `<span>★ ${project.stars}</span>`,
     project.archived && `<span class="badge">Archived</span>`,
   ].filter(Boolean);
   const host = new URL(project.url).host;
   const ownDomain = host !== "projects.aleixferre.com";
 
-  return `<li class="card" data-title="${escapeHtml(project.title.toLowerCase())}" data-updated="${project.updated}" data-lang="${escapeHtml(project.language)}" data-search="${escapeHtml(search)}">
+  return `<li class="card" data-created="${project.created}" data-search="${escapeHtml(search)}">
   <div class="cover">${cover}</div>
   <div class="body">
     <h2><a class="title" href="${escapeHtml(project.url)}">${escapeHtml(project.title)}</a></h2>
@@ -220,18 +221,6 @@ function card(project) {
   </div>
   <a class="source" href="${escapeHtml(project.source)}" aria-label="Source code of ${escapeHtml(project.title)} on GitHub" title="Source on GitHub">${GITHUB_ICON}</a>
 </li>`;
-}
-
-function languageChips(projects) {
-  const counts = new Map();
-  for (const { language } of projects) if (language) counts.set(language, (counts.get(language) ?? 0) + 1);
-  return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(
-      ([language, count]) =>
-        `<button type="button" data-lang="${escapeHtml(language)}" aria-pressed="false"><i style="--dot:${LANGUAGE_COLORS[language] ?? "#8f8aa3"}"></i>${escapeHtml(language)} <span>${count}</span></button>`,
-    )
-    .join("");
 }
 
 // --- main -------------------------------------------------------------------------
@@ -247,7 +236,6 @@ if (projects.length === 0) throw new Error("No project loaded: refusing to publi
 const template = await readFile("src/index.html", "utf8");
 const html = template
   .replaceAll("{{COUNT}}", String(projects.length))
-  .replace("{{CHIPS}}", languageChips(projects))
   .replace("{{CARDS}}", projects.map(card).join("\n"))
   .replace("{{BUILT}}", new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }));
 await writeFile(`${OUT}/index.html`, html);

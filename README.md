@@ -10,8 +10,8 @@ It does two things:
   redirects there. Repos with their own custom domain (e.g. `newtab`,
   `totfet-web`) keep it.
 - **Hosts the projects index** at the root: one card per live project, with a
-  screenshot, its description, language and last update, plus search, a
-  language filter and sorting.
+  screenshot, its description, language and creation date, plus search and
+  sorting by creation date (newest or oldest first).
 
 ## How the index is built
 
